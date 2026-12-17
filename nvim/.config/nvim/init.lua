@@ -18,9 +18,10 @@ vim.schedule(function() vim.o.clipboard = 'unnamedplus' end)
 
 -- General keymaps
 vim.g.mapleader = " "
-vim.keymap.set('n', '<leader>w', ':write<CR>', { desc = 'Write File' })
-vim.keymap.set('n', '<leader>q', ':quit<CR>', { desc = 'Quit' })
-vim.keymap.set('n', '<leader>wq', ':wq<CR>', { desc = 'Write and Quit' })
+vim.keymap.set('n', '<leader>w', ':w<CR>', { desc = 'Write File' })
+vim.keymap.set('n', '<leader>qq', ':quit<CR>', { desc = 'Quit' })
+vim.keymap.set('n', '<leader>qw', ':wq<CR>', { desc = 'Write and Quit' })
+vim.keymap.set('n', '<leader>q!', ':q!<CR>', { desc = 'Quit without saving' })
 vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to left buffer' })
 vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to right buffer' })
 vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to lower buffer' })

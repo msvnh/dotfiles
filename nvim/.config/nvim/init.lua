@@ -12,6 +12,8 @@ vim.o.swapfile = false
 vim.o.winborder = "rounded"
 vim.o.splitright = true
 vim.o.splitbelow = true
+vim.o.completeopt = 'menuone,noselect,popup'
+vim.g.have_nerd_font = true
 vim.schedule(function() vim.o.clipboard = 'unnamedplus' end)
 
 -- General keymaps
@@ -43,6 +45,7 @@ vim.pack.add({
     { src = "https://github.com/folke/which-key.nvim" },
     { src = "https://github.com/folke/todo-comments.nvim" },
     { src = "https://github.com/kdheepak/lazygit.vim" },
+    { src = "https://github.com/sphamba/smear-cursor.nvim" },
 })
 
 -- Require initialisations
@@ -51,6 +54,7 @@ local minipick = require('mini.pick')
 minipick.setup()
 local animate = require('mini.animate')
 animate.setup({
+    cursor = { enable = false }, -- smear-cursor handles cursor animation
     scroll = {
         enable = true,
         timing = animate.gen_timing.linear({ duration = 100, unit = 'total' }),
@@ -66,8 +70,10 @@ require('mini.ai').setup({
 require('mini.surround').setup()
 local statusline = require('mini.statusline')
 statusline.setup { use_icons = vim.g.have_nerd_font }
-statusline.section_location = function() return '2l:%2v' end
+statusline.section_location = function() return '%2l:%2v' end
 require('oil').setup({ columns = { 'icon' } })
+require('todo-comments').setup()
+require('smear_cursor').setup()
 require('which-key').add({
     { '<leader>l', group = 'LSP' },
 })
@@ -79,11 +85,18 @@ vim.g.gruvbox_material_better_performance = 1
 vim.cmd.colorscheme('gruvbox-material')
 
 -- LSP
-vim.lsp.enable({ 'lua_ls', 'clangd', 'pyright', 'ruff', 'gopls', 'jdtls', 'kotlin_lsp' })
+vim.lsp.enable({ 'lua_ls', 'clangd', 'pyright', 'ruff', 'gopls', 'zls' })
+vim.diagnostic.config({ virtual_text = true })
 vim.api.nvim_create_autocmd('LspAttach', {
     callback = function(ev)
         local function map(lhs, rhs, desc, mode)
             vim.keymap.set(mode or 'n', lhs, rhs, { buffer = ev.buf, desc = 'LSP: ' .. desc })
+        end
+
+        -- Autocomplete (accept with <C-y>)
+        local client = vim.lsp.get_client_by_id(ev.data.client_id)
+        if client and client:supports_method('textDocument/completion') then
+            vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
         end
 
         -- Navigation
@@ -158,7 +171,7 @@ vim.api.nvim_create_autocmd({ 'BufReadPost', 'BufWritePost' }, {
 vim.keymap.set('n', '<leader>f', ':Pick files<CR>', { desc = 'Find files' })
 vim.keymap.set('n', '<leader> ', ':Pick buffers<CR>', { desc = 'Find buffers' })
 vim.keymap.set('n', '<leader>h', ':Pick help<CR>', { desc = 'Help' })
-vim.keymap.set('n', '<leader>sg', function() minipick.builtin.grep_live() end, { desc = 'Help' })
+vim.keymap.set('n', '<leader>sg', function() minipick.builtin.grep_live() end, { desc = 'Live grep' })
 
 -- Oil
 vim.keymap.set('n', '<leader>e', ':Oil<CR>', { desc = 'Open Oil' })
